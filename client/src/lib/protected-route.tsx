@@ -1,6 +1,6 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
-import { Route, Redirect } from "wouter";
+import { Route } from "wouter";
 
 export function ProtectedRoute({
   path,
@@ -24,8 +24,10 @@ export function ProtectedRoute({
           );
         }
 
+        // Don't render anything if not authenticated or wrong role
         if (!user || !roles.includes(user.role)) {
-          return <Redirect to="/auth" />;
+          window.location.href = "/auth";
+          return null;
         }
 
         return <Component />;

@@ -6,17 +6,12 @@ import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import AdminPortal from "@/pages/admin-portal";
-import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
   return (
     <Switch>
       <Route path="/auth" component={AuthPage} />
-      <ProtectedRoute 
-        path="/" 
-        component={AdminPortal}
-        roles={["admin"]}
-      />
+      <Route path="/" component={AdminPortal} />
       <Route component={NotFound} />
     </Switch>
   );

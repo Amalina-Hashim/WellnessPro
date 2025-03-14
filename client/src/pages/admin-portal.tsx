@@ -6,31 +6,41 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Users, Calendar, CreditCard } from "lucide-react";
-import { Redirect } from "wouter";
+import { useEffect } from "react";
+import { useLocation } from "wouter";
 import { Appointment, Therapist } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
 export default function AdminPortal() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
+  const [, setLocation] = useLocation();
 
   const { data: appointments, isLoading: appointmentsLoading } = useQuery<Appointment[]>({
     queryKey: ["/api/appointments/all"],
+    enabled: !!user && user.role === "admin",
   });
 
   const { data: therapists, isLoading: therapistsLoading } = useQuery<Therapist[]>({
     queryKey: ["/api/therapists"],
+    enabled: !!user && user.role === "admin",
   });
 
-  if (!user || user.role !== "admin") {
-    return <Redirect to="/auth" />;
-  }
+  useEffect(() => {
+    if (!authLoading && (!user || user.role !== "admin")) {
+      setLocation("/auth");
+    }
+  }, [user, authLoading, setLocation]);
 
-  if (appointmentsLoading || therapistsLoading) {
+  if (authLoading || appointmentsLoading || therapistsLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
+  }
+
+  if (!user || user.role !== "admin") {
+    return null;
   }
 
   const assignTherapist = async (appointmentId: number, therapistId: number) => {
