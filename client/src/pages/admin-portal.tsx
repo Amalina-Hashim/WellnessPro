@@ -3,17 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Users, Calendar, CreditCard } from "lucide-react";
-import { useEffect } from "react";
-import { useLocation } from "wouter";
 import { Appointment, Therapist } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
 export default function AdminPortal() {
-  const { user, isLoading: authLoading } = useAuth();
-  const [, setLocation] = useLocation();
+  const { user } = useAuth();
 
   const { data: appointments, isLoading: appointmentsLoading } = useQuery<Appointment[]>({
     queryKey: ["/api/appointments/all"],
@@ -25,22 +21,12 @@ export default function AdminPortal() {
     enabled: !!user && user.role === "admin",
   });
 
-  useEffect(() => {
-    if (!authLoading && (!user || user.role !== "admin")) {
-      setLocation("/auth");
-    }
-  }, [user, authLoading, setLocation]);
-
-  if (authLoading || appointmentsLoading || therapistsLoading) {
+  if (appointmentsLoading || therapistsLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
-  }
-
-  if (!user || user.role !== "admin") {
-    return null;
   }
 
   const assignTherapist = async (appointmentId: number, therapistId: number) => {

@@ -8,7 +8,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertUserSchema } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { Redirect } from "wouter";
 import { Loader2 } from "lucide-react";
 import type { InsertUser } from "@shared/schema";
 
@@ -30,15 +29,17 @@ export default function AuthPage() {
     defaultValues: {
       username: "",
       password: "",
-      role: "customer",
+      role: "admin",
       name: "",
       email: "",
       phone: "",
     },
   });
 
-  if (user) {
-    return <Redirect to="/" />;
+  // If user is already logged in as admin, redirect to home
+  if (user?.role === "admin") {
+    window.location.href = "/";
+    return null;
   }
 
   return (
@@ -46,7 +47,7 @@ export default function AuthPage() {
       <div className="flex-1 flex items-center justify-center">
         <Card className="w-[400px]">
           <CardHeader>
-            <CardTitle>Welcome to Shang Wellness</CardTitle>
+            <CardTitle>Shang Wellness Admin Portal</CardTitle>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="login">
@@ -213,10 +214,10 @@ export default function AuthPage() {
 
       <div className="hidden lg:flex flex-1 bg-primary items-center justify-center text-primary-foreground">
         <div className="max-w-md text-center">
-          <h1 className="text-4xl font-bold mb-6">Experience Wellness</h1>
+          <h1 className="text-4xl font-bold mb-6">Admin Portal</h1>
           <p className="text-lg">
-            Book your wellness journey with our expert therapists and discover a world
-            of relaxation and rejuvenation.
+            Manage your wellness service, therapists, and appointments through our
+            comprehensive admin dashboard.
           </p>
         </div>
       </div>
