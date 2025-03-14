@@ -4,15 +4,20 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Users, Calendar, CreditCard, Plus } from "lucide-react";
-import { Redirect } from "wouter";
-import { Appointment, Therapist } from "@shared/schema";
+import { Service, Appointment, Therapist } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 export default function AdminPortal() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [selectedService, setSelectedService] = useState<number>(1);
+  const [startHour, setStartHour] = useState<number>(10);
+  const [address, setAddress] = useState<string>("123 Test Street");
 
   const { data: appointments, isLoading: appointmentsLoading } = useQuery<Appointment[]>({
     queryKey: ["/api/appointments/all"],
@@ -24,16 +29,25 @@ export default function AdminPortal() {
     enabled: !!user && user.role === "admin",
   });
 
+  const { data: services } = useQuery<Service[]>({
+    queryKey: ["/api/services"],
+    enabled: !!user && user.role === "admin",
+  });
+
   const createTestBookingMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/test/booking", {});
+      const res = await apiRequest("POST", "/api/test/booking", {
+        serviceId: selectedService,
+        startHour,
+        address,
+      });
       return await res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/appointments/all"] });
       toast({
         title: "Test Booking Created",
-        description: "A new booking has been created and auto-assigned to an available therapist.",
+        description: `Booking created and assigned to Therapist #${data.assignedTherapist.id} for ${data.service.name}`,
       });
     },
     onError: (error: Error) => {
@@ -46,7 +60,7 @@ export default function AdminPortal() {
   });
 
   if (!user || user.role !== "admin") {
-    return <Redirect to="/auth" />;
+    return null;
   }
 
   if (appointmentsLoading || therapistsLoading) {
@@ -59,7 +73,7 @@ export default function AdminPortal() {
 
   return (
     <div className="container mx-auto py-8">
-      <div className="grid gap-6 mb-8 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Appointments</CardTitle>
@@ -93,21 +107,72 @@ export default function AdminPortal() {
         </Card>
       </div>
 
-      <div className="flex justify-end mb-4">
-        <Button
-          onClick={() => createTestBookingMutation.mutate()}
-          disabled={createTestBookingMutation.isPending}
-        >
-          {createTestBookingMutation.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin mr-2" />
-          ) : (
-            <Plus className="h-4 w-4 mr-2" />
-          )}
-          Create Test Booking
-        </Button>
-      </div>
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Create Test Booking</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-4">
+            <div>
+              <Select
+                defaultValue={selectedService.toString()}
+                onValueChange={(value) => setSelectedService(parseInt(value))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Service" />
+                </SelectTrigger>
+                <SelectContent>
+                  {services?.map((service) => (
+                    <SelectItem key={service.id} value={service.id.toString()}>
+                      {service.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Select
+                defaultValue={startHour.toString()}
+                onValueChange={(value) => setStartHour(parseInt(value))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Time" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.from({ length: 8 }, (_, i) => i + 9).map((hour) => (
+                    <SelectItem key={hour} value={hour.toString()}>
+                      {hour}:00
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Input
+                placeholder="Address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+            </div>
+            <div>
+              <Button
+                onClick={() => createTestBookingMutation.mutate()}
+                disabled={createTestBookingMutation.isPending}
+                className="w-full"
+              >
+                {createTestBookingMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                ) : (
+                  <Plus className="h-4 w-4 mr-2" />
+                )}
+                Create Booking
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-      <Card>
+      <Card className="mt-6">
         <CardHeader>
           <CardTitle>Recent Appointments</CardTitle>
         </CardHeader>
