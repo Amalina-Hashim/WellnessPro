@@ -14,6 +14,60 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: "2023-10-16",
 });
 
+async function findAvailableTherapist(serviceId: number, startTime: Date, endTime: Date) {
+  const therapists = await storage.getAllTherapists();
+  const service = await storage.getService(serviceId);
+
+  if (!service) {
+    throw new Error("Service not found");
+  }
+
+  // Filter therapists who:
+  // 1. Are qualified for the service (have the specialty)
+  // 2. Are available during the requested time slot
+  // 3. Have the least number of appointments during that time (load balancing)
+  const availableTherapists = await Promise.all(
+    therapists.map(async (therapist) => {
+      // Check if therapist has the required specialty
+      if (!therapist.specialties.includes(service.name)) {
+        return null;
+      }
+
+      // Get therapist's appointments for the day
+      const appointments = await storage.getAppointmentsByTherapist(therapist.id);
+
+      // Check for time slot conflicts
+      const hasConflict = appointments.some(apt => {
+        const aptStart = new Date(apt.startTime);
+        const aptEnd = new Date(apt.endTime);
+        return (
+          (startTime >= aptStart && startTime < aptEnd) ||
+          (endTime > aptStart && endTime <= aptEnd)
+        );
+      });
+
+      if (hasConflict) {
+        return null;
+      }
+
+      // Count appointments for load balancing
+      const appointmentCount = appointments.length;
+
+      return {
+        therapist,
+        appointmentCount
+      };
+    })
+  );
+
+  // Filter out unavailable therapists and sort by workload
+  const available = availableTherapists
+    .filter(Boolean)
+    .sort((a, b) => a!.appointmentCount - b!.appointmentCount);
+
+  return available[0]?.therapist || null;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
 
@@ -27,16 +81,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(therapists);
   });
 
-  app.get("/api/appointments/therapist/:id", async (req, res) => {
-    const appointments = await storage.getAppointmentsByTherapist(Number(req.params.id));
-    res.json(appointments);
-  });
-
-  app.get("/api/appointments/customer/:id", async (req, res) => {
-    const appointments = await storage.getAppointmentsByCustomer(Number(req.params.id));
-    res.json(appointments);
-  });
-
   app.post("/api/appointments", async (req, res) => {
     if (!req.user) {
       return res.status(401).send("Unauthorized");
@@ -48,6 +92,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
+      // Calculate end time based on service duration
+      const startTime = new Date(req.body.startTime);
+      const endTime = new Date(startTime.getTime() + service.duration * 60000);
+
+      // Find available therapist
+      const therapist = await findAvailableTherapist(service.id, startTime, endTime);
+      if (!therapist) {
+        return res.status(400).json({ 
+          error: "No therapists available for this time slot" 
+        });
+      }
+
+      // Create payment intent
       const paymentIntent = await stripe.paymentIntents.create({
         amount: service.price,
         currency: "usd",
@@ -56,12 +113,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
 
+      // Create appointment with assigned therapist
       const appointment = await storage.createAppointment({
         ...req.body,
         customerId: req.user.id,
+        therapistId: therapist.id,
+        endTime: endTime.toISOString(),
         paymentStatus: "pending",
         paymentIntentId: paymentIntent.id,
-        status: "pending",
+        status: "confirmed", // Auto-confirmed since therapist is auto-assigned
       });
 
       res.json({
@@ -69,8 +129,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         clientSecret: paymentIntent.client_secret,
       });
     } catch (error) {
-      res.status(500).json({ error: "Failed to create payment intent" });
+      console.error('Appointment creation error:', error);
+      res.status(500).json({ error: "Failed to create appointment" });
     }
+  });
+
+  app.get("/api/appointments/therapist/:id", async (req, res) => {
+    const appointments = await storage.getAppointmentsByTherapist(Number(req.params.id));
+    res.json(appointments);
+  });
+
+  app.get("/api/appointments/customer/:id", async (req, res) => {
+    const appointments = await storage.getAppointmentsByCustomer(Number(req.params.id));
+    res.json(appointments);
   });
 
   app.patch("/api/appointments/:id", async (req, res) => {

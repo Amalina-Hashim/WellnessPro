@@ -23,8 +23,9 @@ export class MemStorage implements IStorage {
       checkPeriod: 86400000,
     });
 
-    // Add sample services
+    // Initialize sample data
     this.initializeServices();
+    this.initializeTherapists();
   }
 
   private initializeServices() {
@@ -58,6 +59,38 @@ export class MemStorage implements IStorage {
     sampleServices.forEach(service => {
       const id = this.currentId++;
       this.services.set(id, { ...service, id });
+    });
+  }
+
+  private initializeTherapists() {
+    const sampleTherapists: Omit<Therapist, "id">[] = [
+      {
+        userId: 1,
+        specialties: ["Traditional Massage", "Express Massage"],
+        availability: {
+          monday: ["09:00-17:00"],
+          tuesday: ["09:00-17:00"],
+          wednesday: ["09:00-17:00"],
+          thursday: ["09:00-17:00"],
+          friday: ["09:00-17:00"]
+        }
+      },
+      {
+        userId: 2,
+        specialties: ["Premium Wellness Package", "Traditional Massage"],
+        availability: {
+          monday: ["10:00-18:00"],
+          tuesday: ["10:00-18:00"],
+          wednesday: ["10:00-18:00"],
+          thursday: ["10:00-18:00"],
+          friday: ["10:00-18:00"]
+        }
+      }
+    ];
+
+    sampleTherapists.forEach(therapist => {
+      const id = this.currentId++;
+      this.therapists.set(id, { ...therapist, id });
     });
   }
 
