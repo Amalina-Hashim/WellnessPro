@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Users, Calendar, CreditCard } from "lucide-react";
 import { Appointment, Therapist } from "@shared/schema";
@@ -72,85 +73,126 @@ export default function AdminPortal() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Appointments</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Service</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Payment</TableHead>
-                <TableHead>Assign Therapist</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {appointments?.map((appointment) => (
-                <TableRow key={appointment.id}>
-                  <TableCell>
-                    {new Date(appointment.startTime).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell>{appointment.serviceId}</TableCell>
-                  <TableCell>{appointment.customerId}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        appointment.status === "completed"
-                          ? "default"
-                          : appointment.status === "cancelled"
-                          ? "destructive"
-                          : "secondary"
-                      }
-                    >
-                      {appointment.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        appointment.paymentStatus === "paid"
-                          ? "default"
-                          : appointment.paymentStatus === "failed"
-                          ? "destructive"
-                          : "secondary"
-                      }
-                    >
-                      {appointment.paymentStatus}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {!appointment.therapistId && (
-                      <Select
-                        onValueChange={(value) =>
-                          assignTherapist(appointment.id, parseInt(value))
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Assign Therapist" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {therapists?.map((therapist) => (
-                            <SelectItem
-                              key={therapist.id}
-                              value={therapist.id.toString()}
-                            >
-                              Therapist #{therapist.id}
-                            </SelectItem>
+      <Tabs defaultValue="appointments" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="appointments">Appointments</TabsTrigger>
+          <TabsTrigger value="therapists">Therapists</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="appointments">
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent Appointments</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Service</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Therapist</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Payment</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {appointments?.map((appointment) => (
+                    <TableRow key={appointment.id}>
+                      <TableCell>
+                        {new Date(appointment.startTime).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>{appointment.serviceId}</TableCell>
+                      <TableCell>{appointment.customerId}</TableCell>
+                      <TableCell>
+                        {appointment.therapistId ? (
+                          `Therapist #${appointment.therapistId}`
+                        ) : (
+                          <Badge variant="outline">Unassigned</Badge>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            appointment.status === "completed"
+                              ? "default"
+                              : appointment.status === "cancelled"
+                              ? "destructive"
+                              : "secondary"
+                          }
+                        >
+                          {appointment.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            appointment.paymentStatus === "paid"
+                              ? "default"
+                              : appointment.paymentStatus === "failed"
+                              ? "destructive"
+                              : "secondary"
+                          }
+                        >
+                          {appointment.paymentStatus}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="therapists">
+          <Card>
+            <CardHeader>
+              <CardTitle>Registered Therapists</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ID</TableHead>
+                    <TableHead>Specialties</TableHead>
+                    <TableHead>Availability</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {therapists?.map((therapist) => (
+                    <TableRow key={therapist.id}>
+                      <TableCell>#{therapist.id}</TableCell>
+                      <TableCell>
+                        <div className="flex gap-1 flex-wrap">
+                          {therapist.specialties?.map((specialty) => (
+                            <Badge key={specialty} variant="outline">
+                              {specialty}
+                            </Badge>
                           ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          {Object.entries(therapist.availability).map(([day, slots]) => (
+                            <div key={day} className="capitalize">
+                              {day}: {slots.join(", ")}
+                            </div>
+                          ))}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">Active</Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
