@@ -5,8 +5,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Users, Calendar, CreditCard, Plus } from "lucide-react";
+import { Loader2, Users, Calendar as CalendarIcon, CreditCard, Plus } from "lucide-react";
 import { Service, Appointment, Therapist } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -16,7 +17,8 @@ export default function AdminPortal() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [selectedService, setSelectedService] = useState<number>(1);
-  const [startHour, setStartHour] = useState<number>(10);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selectedTime, setSelectedTime] = useState<string>("10:00");
   const [address, setAddress] = useState<string>("123 Test Street");
 
   const { data: appointments, isLoading: appointmentsLoading } = useQuery<Appointment[]>({
@@ -36,9 +38,12 @@ export default function AdminPortal() {
 
   const createTestBookingMutation = useMutation({
     mutationFn: async () => {
+      if (!selectedDate) throw new Error("Please select a date");
+
       const res = await apiRequest("POST", "/api/test/booking", {
         serviceId: selectedService,
-        startHour,
+        date: selectedDate.toISOString(),
+        time: selectedTime,
         address,
       });
       return await res.json();
@@ -71,13 +76,20 @@ export default function AdminPortal() {
     );
   }
 
+  const timeSlots = [];
+  for (let hour = 9; hour < 17; hour++) {
+    for (let minute of ['00', '30']) {
+      timeSlots.push(`${hour}:${minute}`);
+    }
+  }
+
   return (
     <div className="container mx-auto py-8">
       <div className="grid gap-6 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Appointments</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <CalendarIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{appointments?.length || 0}</div>
@@ -112,62 +124,76 @@ export default function AdminPortal() {
           <CardTitle>Create Test Booking</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 md:grid-cols-4">
-            <div>
-              <Select
-                defaultValue={selectedService.toString()}
-                onValueChange={(value) => setSelectedService(parseInt(value))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select Service" />
-                </SelectTrigger>
-                <SelectContent>
-                  {services?.map((service) => (
-                    <SelectItem key={service.id} value={service.id.toString()}>
-                      {service.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <div className="grid gap-6">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <Select
+                  defaultValue={selectedService.toString()}
+                  onValueChange={(value) => setSelectedService(parseInt(value))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Service" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {services?.map((service) => (
+                      <SelectItem key={service.id} value={service.id.toString()}>
+                        {service.name} - ${service.price / 100}
+                        {service.isPackage && " (Package)"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Input
+                  placeholder="Address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                />
+              </div>
             </div>
-            <div>
-              <Select
-                defaultValue={startHour.toString()}
-                onValueChange={(value) => setStartHour(parseInt(value))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select Time" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Array.from({ length: 8 }, (_, i) => i + 9).map((hour) => (
-                    <SelectItem key={hour} value={hour.toString()}>
-                      {hour}:00
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={setSelectedDate}
+                  className="rounded-md border"
+                  disabled={(date) => date < new Date()}
+                />
+              </div>
+              <div>
+                <Select
+                  value={selectedTime}
+                  onValueChange={setSelectedTime}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Time" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {timeSlots.map((time) => (
+                      <SelectItem key={time} value={time}>
+                        {time}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-            <div>
-              <Input
-                placeholder="Address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-              />
-            </div>
-            <div>
-              <Button
-                onClick={() => createTestBookingMutation.mutate()}
-                disabled={createTestBookingMutation.isPending}
-                className="w-full"
-              >
-                {createTestBookingMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                ) : (
-                  <Plus className="h-4 w-4 mr-2" />
-                )}
-                Create Booking
-              </Button>
-            </div>
+
+            <Button
+              onClick={() => createTestBookingMutation.mutate()}
+              disabled={createTestBookingMutation.isPending}
+              className="w-full md:w-auto"
+            >
+              {createTestBookingMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <Plus className="h-4 w-4 mr-2" />
+              )}
+              Create Booking
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -181,9 +207,9 @@ export default function AdminPortal() {
             <TableHeader>
               <TableRow>
                 <TableHead>Date & Time</TableHead>
-                <TableHead>Service ID</TableHead>
+                <TableHead>Service</TableHead>
                 <TableHead>Customer ID</TableHead>
-                <TableHead>Therapist ID</TableHead>
+                <TableHead>Therapist</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Payment</TableHead>
                 <TableHead>Address</TableHead>
@@ -195,7 +221,9 @@ export default function AdminPortal() {
                   <TableCell>
                     {new Date(appointment.startTime).toLocaleString()}
                   </TableCell>
-                  <TableCell>{appointment.serviceId}</TableCell>
+                  <TableCell>
+                    {services?.find(s => s.id === appointment.serviceId)?.name || appointment.serviceId}
+                  </TableCell>
                   <TableCell>{appointment.customerId}</TableCell>
                   <TableCell>
                     {appointment.therapistId || <Badge variant="outline">Unassigned</Badge>}

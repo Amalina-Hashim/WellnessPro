@@ -14,6 +14,56 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: "2023-10-16",
 });
 
+async function getAvailableTimeSlots(serviceId: number, date: Date) {
+  const service = await storage.getService(serviceId);
+  const therapists = await storage.getAllTherapists();
+  if (!service) throw new Error("Service not found");
+
+  // Business hours 9 AM to 5 PM
+  const startHour = 9;
+  const endHour = 17;
+  const slotDuration = service.duration; // in minutes
+  const slots = [];
+
+  for (let hour = startHour; hour < endHour; hour++) {
+    const slotStart = new Date(date);
+    slotStart.setHours(hour, 0, 0, 0);
+
+    const slotEnd = new Date(slotStart);
+    slotEnd.setMinutes(slotStart.getMinutes() + slotDuration);
+
+    // Check if any therapist is available for this slot
+    const hasAvailableTherapist = therapists.some(therapist => {
+      // Check if therapist has the required specialty
+      if (!therapist.specialties.includes(service.name)) {
+        return false;
+      }
+
+      // Get therapist's appointments for the day and check for conflicts
+      const appointments = storage.getAppointmentsByTherapist(therapist.id);
+      const hasConflict = appointments.some(apt => {
+        const aptStart = new Date(apt.startTime);
+        const aptEnd = new Date(apt.endTime);
+        return (
+          (slotStart >= aptStart && slotStart < aptEnd) ||
+          (slotEnd > aptStart && slotEnd <= aptEnd)
+        );
+      });
+
+      return !hasConflict;
+    });
+
+    if (hasAvailableTherapist) {
+      slots.push({
+        startTime: slotStart.toISOString(),
+        endTime: slotEnd.toISOString()
+      });
+    }
+  }
+
+  return slots;
+}
+
 async function findAvailableTherapist(serviceId: number, startTime: Date, endTime: Date) {
   const therapists = await storage.getAllTherapists();
   const service = await storage.getService(serviceId);
@@ -79,6 +129,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/therapists", async (_req, res) => {
     const therapists = await storage.getAllTherapists();
     res.json(therapists);
+  });
+
+  app.get("/api/available-slots", async (req, res) => {
+    const { serviceId, date } = req.query;
+    if (!serviceId || !date) {
+      return res.status(400).json({ error: "Service ID and date are required" });
+    }
+
+    try {
+      const slots = await getAvailableTimeSlots(Number(serviceId), new Date(date as string));
+      res.json(slots);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get available slots" });
+    }
   });
 
   app.post("/api/appointments", async (req, res) => {
@@ -163,7 +227,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(401).send("Unauthorized");
     }
 
-    const { serviceId = 1, startHour = 10, address = "123 Test Street" } = req.body;
+    const { serviceId = 1, date, time, address = "123 Test Street" } = req.body;
 
     const service = await storage.getService(serviceId);
     if (!service) {
@@ -171,9 +235,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
-      // Calculate times
-      const startTime = new Date();
-      startTime.setHours(startHour, 0, 0, 0);
+      // Parse date and time
+      const startTime = date ? new Date(date) : new Date();
+      if (time) {
+        const [hours, minutes] = time.split(':').map(Number);
+        startTime.setHours(hours, minutes, 0, 0);
+      } else {
+        startTime.setHours(10, 0, 0, 0);
+      }
+
       const endTime = new Date(startTime.getTime() + service.duration * 60000);
 
       // Find available therapist
