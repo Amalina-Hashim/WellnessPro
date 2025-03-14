@@ -1,16 +1,18 @@
 import { useAuth } from "@/hooks/use-auth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Users, Calendar, CreditCard } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Loader2, Users, Calendar, CreditCard, Plus } from "lucide-react";
 import { Appointment, Therapist } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminPortal() {
   const { user } = useAuth();
+  const { toast } = useToast();
 
   const { data: appointments, isLoading: appointmentsLoading } = useQuery<Appointment[]>({
     queryKey: ["/api/appointments/all"],
@@ -22,6 +24,20 @@ export default function AdminPortal() {
     enabled: !!user && user.role === "admin",
   });
 
+  const createTestBookingMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/test/booking", {});
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments/all"] });
+      toast({
+        title: "Test Booking Created",
+        description: "A new booking has been created and auto-assigned to an available therapist.",
+      });
+    },
+  });
+
   if (appointmentsLoading || therapistsLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -29,13 +45,6 @@ export default function AdminPortal() {
       </div>
     );
   }
-
-  const assignTherapist = async (appointmentId: number, therapistId: number) => {
-    await apiRequest("PATCH", `/api/appointments/${appointmentId}`, {
-      therapistId,
-      status: "confirmed",
-    });
-  };
 
   return (
     <div className="container mx-auto py-8">
@@ -71,6 +80,20 @@ export default function AdminPortal() {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      <div className="flex justify-end mb-4">
+        <Button
+          onClick={() => createTestBookingMutation.mutate()}
+          disabled={createTestBookingMutation.isPending}
+        >
+          {createTestBookingMutation.isPending ? (
+            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+          ) : (
+            <Plus className="h-4 w-4 mr-2" />
+          )}
+          Create Test Booking
+        </Button>
       </div>
 
       <Tabs defaultValue="appointments" className="space-y-4">

@@ -158,6 +158,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(updated);
   });
 
+  app.post("/api/test/booking", async (req, res) => {
+    if (!req.user) {
+      return res.status(401).send("Unauthorized");
+    }
+
+    const service = await storage.getService(1); // Use first service for testing
+    if (!service) {
+      return res.status(404).send("Service not found");
+    }
+
+    try {
+      // Calculate end time based on service duration
+      const startTime = new Date();
+      startTime.setHours(10, 0, 0, 0); // Set to 10 AM for testing
+      const endTime = new Date(startTime.getTime() + service.duration * 60000);
+
+      // Find available therapist
+      const therapist = await findAvailableTherapist(service.id, startTime, endTime);
+      if (!therapist) {
+        return res.status(400).json({ 
+          error: "No therapists available for this time slot" 
+        });
+      }
+
+      // Create test appointment
+      const appointment = await storage.createAppointment({
+        customerId: req.user.id,
+        therapistId: therapist.id,
+        serviceId: service.id,
+        startTime: startTime.toISOString(),
+        endTime: endTime.toISOString(),
+        status: "confirmed",
+        address: "123 Test Street",
+        paymentStatus: "pending",
+        paymentIntentId: "test_payment_intent",
+        notes: "Test booking for auto-assignment"
+      });
+
+      res.json({
+        appointment,
+        assignedTherapist: therapist
+      });
+    } catch (error) {
+      console.error('Test booking error:', error);
+      res.status(500).json({ error: "Failed to create test booking" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
