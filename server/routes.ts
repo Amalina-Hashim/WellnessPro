@@ -206,6 +206,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/appointments/all", async (req, res) => {
+    if (!req.user || req.user.role !== "admin") {
+      return res.status(401).send("Unauthorized");
+    }
+
+    // For admin, return all appointments
+    const appointments = Array.from(storage.appointments.values());
+    res.json(appointments);
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

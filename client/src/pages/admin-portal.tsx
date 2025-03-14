@@ -3,9 +3,9 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Loader2, Users, Calendar, CreditCard, Plus } from "lucide-react";
+import { Redirect } from "wouter";
 import { Appointment, Therapist } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -27,7 +27,7 @@ export default function AdminPortal() {
   const createTestBookingMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/test/booking", {});
-      return res.json();
+      return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/appointments/all"] });
@@ -36,7 +36,18 @@ export default function AdminPortal() {
         description: "A new booking has been created and auto-assigned to an available therapist.",
       });
     },
+    onError: (error: Error) => {
+      toast({
+        title: "Booking failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
+
+  if (!user || user.role !== "admin") {
+    return <Redirect to="/auth" />;
+  }
 
   if (appointmentsLoading || therapistsLoading) {
     return (
@@ -96,126 +107,67 @@ export default function AdminPortal() {
         </Button>
       </div>
 
-      <Tabs defaultValue="appointments" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="appointments">Appointments</TabsTrigger>
-          <TabsTrigger value="therapists">Therapists</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="appointments">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Appointments</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Service</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Therapist</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Payment</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {appointments?.map((appointment) => (
-                    <TableRow key={appointment.id}>
-                      <TableCell>
-                        {new Date(appointment.startTime).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>{appointment.serviceId}</TableCell>
-                      <TableCell>{appointment.customerId}</TableCell>
-                      <TableCell>
-                        {appointment.therapistId ? (
-                          `Therapist #${appointment.therapistId}`
-                        ) : (
-                          <Badge variant="outline">Unassigned</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            appointment.status === "completed"
-                              ? "default"
-                              : appointment.status === "cancelled"
-                              ? "destructive"
-                              : "secondary"
-                          }
-                        >
-                          {appointment.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            appointment.paymentStatus === "paid"
-                              ? "default"
-                              : appointment.paymentStatus === "failed"
-                              ? "destructive"
-                              : "secondary"
-                          }
-                        >
-                          {appointment.paymentStatus}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="therapists">
-          <Card>
-            <CardHeader>
-              <CardTitle>Registered Therapists</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Specialties</TableHead>
-                    <TableHead>Availability</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {therapists?.map((therapist) => (
-                    <TableRow key={therapist.id}>
-                      <TableCell>#{therapist.id}</TableCell>
-                      <TableCell>
-                        <div className="flex gap-1 flex-wrap">
-                          {therapist.specialties?.map((specialty) => (
-                            <Badge key={specialty} variant="outline">
-                              {specialty}
-                            </Badge>
-                          ))}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="text-sm">
-                          {Object.entries(therapist.availability).map(([day, slots]) => (
-                            <div key={day} className="capitalize">
-                              {day}: {slots.join(", ")}
-                            </div>
-                          ))}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">Active</Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Appointments</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date & Time</TableHead>
+                <TableHead>Service ID</TableHead>
+                <TableHead>Customer ID</TableHead>
+                <TableHead>Therapist ID</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Payment</TableHead>
+                <TableHead>Address</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {appointments?.map((appointment) => (
+                <TableRow key={appointment.id}>
+                  <TableCell>
+                    {new Date(appointment.startTime).toLocaleString()}
+                  </TableCell>
+                  <TableCell>{appointment.serviceId}</TableCell>
+                  <TableCell>{appointment.customerId}</TableCell>
+                  <TableCell>
+                    {appointment.therapistId || <Badge variant="outline">Unassigned</Badge>}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        appointment.status === "completed"
+                          ? "default"
+                          : appointment.status === "cancelled"
+                          ? "destructive"
+                          : "secondary"
+                      }
+                    >
+                      {appointment.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        appointment.paymentStatus === "paid"
+                          ? "default"
+                          : appointment.paymentStatus === "failed"
+                          ? "destructive"
+                          : "secondary"
+                      }
+                    >
+                      {appointment.paymentStatus}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{appointment.address}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }
