@@ -22,6 +22,43 @@ export class MemStorage implements IStorage {
     this.sessionStore = new MemoryStore({
       checkPeriod: 86400000,
     });
+
+    // Add sample services
+    this.initializeServices();
+  }
+
+  private initializeServices() {
+    const sampleServices: Omit<Service, "id">[] = [
+      {
+        name: "Traditional Massage",
+        description: "60-minute relaxing massage therapy",
+        duration: 60,
+        price: 8000, // $80.00
+        isPackage: false,
+        maxBookingsPerSlot: 1
+      },
+      {
+        name: "Premium Wellness Package",
+        description: "5 sessions of massage therapy with premium oils",
+        duration: 90,
+        price: 35000, // $350.00
+        isPackage: true,
+        maxBookingsPerSlot: 1
+      },
+      {
+        name: "Express Massage",
+        description: "30-minute quick relaxation massage",
+        duration: 30,
+        price: 4500, // $45.00
+        isPackage: false,
+        maxBookingsPerSlot: 2
+      }
+    ];
+
+    sampleServices.forEach(service => {
+      const id = this.currentId++;
+      this.services.set(id, { ...service, id });
+    });
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -71,7 +108,7 @@ export class MemStorage implements IStorage {
   async updateAppointment(id: number, appointment: Partial<Appointment>): Promise<Appointment | undefined> {
     const existing = this.appointments.get(id);
     if (!existing) return undefined;
-    
+
     const updated = { ...existing, ...appointment };
     this.appointments.set(id, updated);
     return updated;
