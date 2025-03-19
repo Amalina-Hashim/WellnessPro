@@ -246,12 +246,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       // Parse date and time
-      const startTime = date ? new Date(date) : new Date();
+      const startTime = new Date(date);
       if (time) {
         const [hours, minutes] = time.split(':').map(Number);
-        startTime.setHours(hours, minutes, 0, 0);
+        startTime.setUTCHours(hours, minutes, 0, 0);
       } else {
-        startTime.setHours(10, 0, 0, 0);
+        startTime.setUTCHours(10, 0, 0, 0);
       }
 
       const endTime = new Date(startTime.getTime() + service.duration * 60000);

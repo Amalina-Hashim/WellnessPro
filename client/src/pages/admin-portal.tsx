@@ -240,13 +240,17 @@ export default function AdminPortal() {
                           })}
                         </div>
                         <div className="text-sm text-muted-foreground">
-                          {new Date(appointment.startTime).toLocaleTimeString('en-US', {
+                          {new Date(appointment.startTime).toLocaleString('en-US', {
                             hour: '2-digit',
                             minute: '2-digit',
+                            hour12: true,
+                            timeZone: 'UTC'
                           })} - {" "}
-                          {new Date(appointment.endTime).toLocaleTimeString('en-US', {
+                          {new Date(appointment.endTime).toLocaleString('en-US', {
                             hour: '2-digit',
                             minute: '2-digit',
+                            hour12: true,
+                            timeZone: 'UTC'
                           })}
                         </div>
                       </div>
