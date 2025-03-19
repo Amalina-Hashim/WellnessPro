@@ -364,11 +364,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       console.log("Making OneMap API request for query:", query);
-      const response = await fetch(
-        `https://www.onemap.gov.sg/api/v2/search?searchVal=${encodeURIComponent(
-          query as string
-        )}&returnGeom=false&getAddrDetails=Y&pageNum=1&token=${process.env.VITE_ONEMAP_TOKEN}`
-      );
+      const apiUrl = `https://www.onemap.gov.sg/api/v2/search?searchVal=${encodeURIComponent(
+        query as string
+      )}&returnGeom=false&getAddrDetails=Y&pageNum=1&token=${process.env.VITE_ONEMAP_TOKEN}`;
+
+      console.log("API URL:", apiUrl);
+      const response = await fetch(apiUrl);
 
       if (!response.ok) {
         console.error("OneMap API error response:", response.status, response.statusText);
