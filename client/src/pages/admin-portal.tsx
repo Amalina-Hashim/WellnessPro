@@ -83,6 +83,11 @@ export default function AdminPortal() {
     }
   }
 
+  // Sort appointments by date, most recent first
+  const sortedAppointments = [...(appointments || [])].sort((a, b) => 
+    new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
+  );
+
   return (
     <div className="container mx-auto py-8">
       <div className="grid gap-6 md:grid-cols-3">
@@ -137,7 +142,7 @@ export default function AdminPortal() {
                   <SelectContent>
                     {services?.map((service) => (
                       <SelectItem key={service.id} value={service.id.toString()}>
-                        {service.name} - ${service.price / 100}
+                        {service.name} - ${service.price / 100} ({service.duration}min)
                         {service.isPackage && " (Package)"}
                       </SelectItem>
                     ))}
@@ -220,47 +225,61 @@ export default function AdminPortal() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {appointments?.map((appointment) => (
-                <TableRow key={appointment.id}>
-                  <TableCell>
-                    {new Date(appointment.startTime).toLocaleString()}
-                  </TableCell>
-                  <TableCell>
-                    {services?.find(s => s.id === appointment.serviceId)?.name || appointment.serviceId}
-                  </TableCell>
-                  <TableCell>{appointment.customerId}</TableCell>
-                  <TableCell>
-                    {appointment.therapistId || <Badge variant="outline">Unassigned</Badge>}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        appointment.status === "completed"
-                          ? "default"
-                          : appointment.status === "cancelled"
-                          ? "destructive"
-                          : "secondary"
-                      }
-                    >
-                      {appointment.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        appointment.paymentStatus === "paid"
-                          ? "default"
-                          : appointment.paymentStatus === "failed"
-                          ? "destructive"
-                          : "secondary"
-                      }
-                    >
-                      {appointment.paymentStatus}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{appointment.address}</TableCell>
-                </TableRow>
-              ))}
+              {sortedAppointments.map((appointment) => {
+                const service = services?.find(s => s.id === appointment.serviceId);
+                return (
+                  <TableRow key={appointment.id}>
+                    <TableCell>
+                      <div>
+                        <div className="font-medium">
+                          {new Date(appointment.startTime).toLocaleDateString()}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {new Date(appointment.startTime).toLocaleTimeString()} - {" "}
+                          {new Date(appointment.endTime).toLocaleTimeString()}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div>
+                        <div className="font-medium">{service?.name || `Service #${appointment.serviceId}`}</div>
+                        <div className="text-sm text-muted-foreground">{service?.duration}min</div>
+                      </div>
+                    </TableCell>
+                    <TableCell>{appointment.customerId}</TableCell>
+                    <TableCell>
+                      {appointment.therapistId || <Badge variant="outline">Unassigned</Badge>}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          appointment.status === "completed"
+                            ? "default"
+                            : appointment.status === "cancelled"
+                            ? "destructive"
+                            : "secondary"
+                        }
+                      >
+                        {appointment.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          appointment.paymentStatus === "paid"
+                            ? "default"
+                            : appointment.paymentStatus === "failed"
+                            ? "destructive"
+                            : "secondary"
+                        }
+                      >
+                        {appointment.paymentStatus}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{appointment.address}</TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
