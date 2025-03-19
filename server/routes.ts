@@ -355,6 +355,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(appointments);
   });
 
+  // Add OneMap proxy endpoint to existing routes
+  app.get("/api/address-search", async (req, res) => {
+    const { query } = req.query;
+    if (!query) {
+      return res.status(400).json({ error: "Search query is required" });
+    }
+
+    try {
+      const response = await fetch(
+        `https://developers.onemap.sg/commonapi/search?searchVal=${encodeURIComponent(
+          query as string
+        )}&returnGeom=N&getAddrDetails=Y&pageNum=1`
+      );
+
+      if (!response.ok) {
+        throw new Error(`OneMap API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("OneMap API error:", error);
+      res.status(500).json({ error: "Failed to fetch address data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

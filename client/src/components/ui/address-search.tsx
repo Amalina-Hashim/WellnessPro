@@ -31,18 +31,11 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
     setIsLoading(true);
     try {
       const response = await fetch(
-        `https://developers.onemap.sg/commonapi/search?searchVal=${encodeURIComponent(
-          value
-        )}&returnGeom=N&getAddrDetails=Y&pageNum=1`,
-        {
-          headers: {
-            "Content-Type": "application/json"
-          }
-        }
+        `/api/address-search?query=${encodeURIComponent(value)}`
       );
 
       if (!response.ok) {
-        throw new Error(`OneMap API error: ${response.status}`);
+        throw new Error(`Search failed: ${response.status}`);
       }
 
       const data = await response.json();
@@ -52,7 +45,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
         setResults([]);
       }
     } catch (error) {
-      console.error("OneMap search error:", error);
+      console.error("Address search error:", error);
       setResults([]);
     } finally {
       setIsLoading(false);
