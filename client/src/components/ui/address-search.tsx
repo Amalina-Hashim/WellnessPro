@@ -9,12 +9,11 @@ interface AddressSearchProps {
 }
 
 interface SearchResult {
-  SEARCHVAL: string;
-  BLK_NO: string;
-  ROAD_NAME: string;
-  BUILDING: string;
   ADDRESS: string;
   POSTAL: string;
+  BUILDING: string;
+  ROAD_NAME: string;
+  BLK_NO: string;
 }
 
 export function AddressSearch({ onSelect, className }: AddressSearchProps) {

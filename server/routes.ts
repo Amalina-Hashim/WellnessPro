@@ -355,7 +355,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(appointments);
   });
 
-  // Update the OneMap API endpoint handler with proper token handling
+  // Update the OneMap API endpoint handler with proper API endpoint
   app.get("/api/address-search", async (req, res) => {
     const { query } = req.query;
     if (!query) {
@@ -365,15 +365,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Making OneMap API request for query:", query);
       const response = await fetch(
-        `https://developers.onemap.sg/commonapi/search?searchVal=${encodeURIComponent(
+        `https://www.onemap.gov.sg/api/v2/search?q=${encodeURIComponent(
           query as string
-        )}&returnGeom=N&getAddrDetails=Y&pageNum=1`,
-        {
-          headers: {
-            'Authorization': `Bearer ${process.env.VITE_ONEMAP_TOKEN}`,
-            'Accept': 'application/json'
-          }
-        }
+        )}&returnGeom=false&pageNum=1&apiKey=${process.env.VITE_ONEMAP_TOKEN}`
       );
 
       if (!response.ok) {
