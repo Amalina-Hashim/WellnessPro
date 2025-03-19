@@ -42,7 +42,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
       const data = await response.json();
       console.log("Address search response:", data);
 
-      if (data && data.results && Array.isArray(data.results)) {
+      if (data && Array.isArray(data.results)) {
         setResults(data.results);
       } else {
         console.log("No results found or invalid response format:", data);
@@ -85,7 +85,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
         </div>
       )}
       <CommandList>
-        {results.length === 0 && <CommandEmpty>No results found.</CommandEmpty>}
+        {results.length === 0 && !isLoading && <CommandEmpty>No results found.</CommandEmpty>}
         {results.map((result, index) => {
           const formattedAddress = formatAddress(result);
           const postal = result.POSTAL !== "NIL" ? result.POSTAL : "";
@@ -101,7 +101,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
                 setSearchTerm(formattedAddress);
                 setResults([]);
               }}
-              className="cursor-pointer"
+              className="cursor-pointer hover:bg-accent"
             >
               <div className="flex flex-col">
                 <span className="font-medium">{formattedAddress}</span>
