@@ -366,7 +366,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Making OneMap API request for query:", query);
       const apiUrl = `https://onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(
         query as string
-      )}&returnGeom=false&getAddrDetails=Y&pageNum=1`;
+      )}&returnGeom=Y&pageNum=1`;
 
       console.log("API URL:", apiUrl);
       const response = await fetch(apiUrl, {

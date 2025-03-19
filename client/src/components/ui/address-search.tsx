@@ -9,11 +9,12 @@ interface AddressSearchProps {
 }
 
 interface SearchResult {
+  SEARCHVAL: string;
+  BLK_NO: string;
+  ROAD_NAME: string;
+  BUILDING: string;
   ADDRESS: string;
   POSTAL: string;
-  BUILDING: string;
-  ROAD_NAME: string;
-  BLK_NO: string;
 }
 
 export function AddressSearch({ onSelect, className }: AddressSearchProps) {
@@ -41,8 +42,8 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
       const data = await response.json();
       console.log("Address search response:", data);
 
-      if (data.results && Array.isArray(data.results)) {
-        setResults(data.results);
+      if (data && Array.isArray(data)) {
+        setResults(data);
       } else {
         console.log("No results found or invalid response format:", data);
         setResults([]);
