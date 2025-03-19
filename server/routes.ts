@@ -364,17 +364,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       console.log("Making OneMap API request for query:", query);
-      const apiUrl = `https://onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(
+      const apiUrl = `https://developers.onemap.sg/commonapi/search?searchVal=${encodeURIComponent(
         query as string
-      )}&returnGeom=Y&pageNum=1`;
+      )}&returnGeom=Y&getAddrDetails=Y&pageNum=1`;
 
       console.log("API URL:", apiUrl);
-      const response = await fetch(apiUrl, {
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': `${process.env.VITE_ONEMAP_TOKEN || ''}`
-        }
-      });
+      const response = await fetch(apiUrl);
 
       if (!response.ok) {
         console.error("OneMap API error response:", response.status, response.statusText);
@@ -388,7 +383,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(data);
     } catch (error) {
       console.error("OneMap API error:", error);
-      res.status(500).json({ error: "Failed to fetch address data" });
+      res.status(500).json({ error: String(error) });
     }
   });
 
