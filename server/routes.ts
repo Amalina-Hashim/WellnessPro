@@ -32,31 +32,40 @@ async function getAvailableTimeSlots(serviceId: number, date: Date) {
     const slotEnd = new Date(slotStart);
     slotEnd.setMinutes(slotStart.getMinutes() + slotDuration);
 
-    // Check if any therapist is available for this slot
-    const hasAvailableTherapist = therapists.some(therapist => {
+    // Count available booking slots for this time period
+    let availableSlots = 0;
+
+    // Check each therapist's availability
+    for (const therapist of therapists) {
       // Check if therapist has the required specialty
       if (!therapist.specialties.includes(service.name)) {
-        return false;
+        continue;
       }
 
-      // Get therapist's appointments for the day and check for conflicts
-      const appointments = storage.getAppointmentsByTherapist(therapist.id);
-      const hasConflict = appointments.some(apt => {
+      // Get therapist's appointments for the day
+      const appointments = await storage.getAppointmentsByTherapist(therapist.id);
+
+      // Count overlapping appointments
+      const overlappingBookings = appointments.filter(apt => {
         const aptStart = new Date(apt.startTime);
         const aptEnd = new Date(apt.endTime);
         return (
           (slotStart >= aptStart && slotStart < aptEnd) ||
           (slotEnd > aptStart && slotEnd <= aptEnd)
         );
-      });
+      }).length;
 
-      return !hasConflict;
-    });
+      // If therapist can take more bookings in this slot
+      if (overlappingBookings < service.maxBookingsPerSlot) {
+        availableSlots += (service.maxBookingsPerSlot - overlappingBookings);
+      }
+    }
 
-    if (hasAvailableTherapist) {
+    if (availableSlots > 0) {
       slots.push({
         startTime: slotStart.toISOString(),
-        endTime: slotEnd.toISOString()
+        endTime: slotEnd.toISOString(),
+        availableSlots
       });
     }
   }
@@ -75,7 +84,7 @@ async function findAvailableTherapist(serviceId: number, startTime: Date, endTim
   // Filter therapists who:
   // 1. Are qualified for the service (have the specialty)
   // 2. Are available during the requested time slot
-  // 3. Have the least number of appointments during that time (load balancing)
+  // 3. Haven't exceeded maxBookingsPerSlot for this time period
   const availableTherapists = await Promise.all(
     therapists.map(async (therapist) => {
       // Check if therapist has the required specialty
@@ -86,17 +95,18 @@ async function findAvailableTherapist(serviceId: number, startTime: Date, endTim
       // Get therapist's appointments for the day
       const appointments = await storage.getAppointmentsByTherapist(therapist.id);
 
-      // Check for time slot conflicts
-      const hasConflict = appointments.some(apt => {
+      // Count overlapping appointments for this time slot
+      const overlappingBookings = appointments.filter(apt => {
         const aptStart = new Date(apt.startTime);
         const aptEnd = new Date(apt.endTime);
         return (
           (startTime >= aptStart && startTime < aptEnd) ||
           (endTime > aptStart && endTime <= aptEnd)
         );
-      });
+      }).length;
 
-      if (hasConflict) {
+      // Check if therapist has reached max bookings for this slot
+      if (overlappingBookings >= service.maxBookingsPerSlot) {
         return null;
       }
 
