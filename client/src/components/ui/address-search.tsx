@@ -21,39 +21,39 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-async function searchAddress(value: string) {
-  if (!value || value.length < 2) {
-    setResults([]);
-    return;
-  }
-
-  setIsLoading(true);
-  try {
-    console.log("Making address search request:", value);
-    const response = await fetch(
-      `/api/address-search?query=${encodeURIComponent(value)}`
-    );
-
-    if (!response.ok) {
-      throw new Error(`Search failed: ${response.status}`);
-    }
-
-    const data = await response.json();
-    console.log("Address search response:", data);
-
-    if (data.results && Array.isArray(data.results)) {
-      setResults(data.results);
-    } else {
-      console.log("No results found or invalid response format:", data);
+  async function searchAddress(value: string) {
+    if (!value || value.length < 2) {
       setResults([]);
+      return;
     }
-  } catch (error) {
-    console.error("Address search error:", error);
-    setResults([]);
-  } finally {
-    setIsLoading(false);
+
+    setIsLoading(true);
+    try {
+      console.log("Making address search request:", value);
+      const response = await fetch(
+        `/api/address-search?query=${encodeURIComponent(value)}`
+      );
+
+      if (!response.ok) {
+        throw new Error(`Search failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log("Address search response:", data);
+
+      if (data.results && Array.isArray(data.results)) {
+        setResults(data.results);
+      } else {
+        console.log("No results found or invalid response format:", data);
+        setResults([]);
+      }
+    } catch (error) {
+      console.error("Address search error:", error);
+      setResults([]);
+    } finally {
+      setIsLoading(false);
+    }
   }
-}
 
   const handleSearch = React.useCallback(
     (value: string) => {
