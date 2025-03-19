@@ -59,14 +59,16 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
 
   return (
     <div className="relative w-full">
-      <Command className={cn("relative rounded-lg border shadow-md", className)}>
+      <Command className={cn("relative rounded-lg border shadow-md", className)} shouldFilter={false}>
         <div className="flex items-center border-b px-3">
           <CommandInput
             placeholder="Search address or postal code..."
             value={searchTerm}
             onValueChange={(value) => {
               setSearchTerm(value);
-              searchAddress(value);
+              if (value.length > 0) {
+                searchAddress(value);
+              }
             }}
             className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
           />
