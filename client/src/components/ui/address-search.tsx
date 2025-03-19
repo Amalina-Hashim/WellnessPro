@@ -42,8 +42,8 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
       const data = await response.json();
       console.log("Address search response:", data);
 
-      if (data && Array.isArray(data)) {
-        setResults(data);
+      if (data && data.results && Array.isArray(data.results)) {
+        setResults(data.results);
       } else {
         console.log("No results found or invalid response format:", data);
         setResults([]);

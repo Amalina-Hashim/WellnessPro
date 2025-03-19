@@ -355,7 +355,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(appointments);
   });
 
-  // Update the OneMap API endpoint handler with proper API endpoint
   app.get("/api/address-search", async (req, res) => {
     const { query } = req.query;
     if (!query) {
