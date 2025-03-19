@@ -73,48 +73,54 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
   };
 
   return (
-    <Command className={className}>
-      <CommandInput
-        placeholder="Search address..."
-        value={searchTerm}
-        onValueChange={handleSearch}
-      />
-      {isLoading && (
-        <div className="flex items-center justify-center p-4">
-          <Loader2 className="h-4 w-4 animate-spin" />
-        </div>
-      )}
-      <CommandList>
-        {results.length === 0 && !isLoading && <CommandEmpty>No results found.</CommandEmpty>}
-        {results.map((result, index) => {
-          const formattedAddress = formatAddress(result);
-          const postal = result.POSTAL !== "NIL" ? result.POSTAL : "";
+    <div className="relative">
+      <Command className={`relative ${className}`}>
+        <CommandInput
+          placeholder="Search address..."
+          value={searchTerm}
+          onValueChange={handleSearch}
+        />
+        <div className="relative">
+          {isLoading && (
+            <div className="absolute inset-x-0 top-0 bg-background/80 flex items-center justify-center p-4 z-50">
+              <Loader2 className="h-4 w-4 animate-spin" />
+            </div>
+          )}
+          <CommandList className="absolute w-full z-50 top-0 rounded-md border bg-popover shadow-md">
+            {results.length === 0 && !isLoading && (
+              <CommandEmpty className="p-4">No results found.</CommandEmpty>
+            )}
+            {results.map((result, index) => {
+              const formattedAddress = formatAddress(result);
+              const postal = result.POSTAL !== "NIL" ? result.POSTAL : "";
 
-          return (
-            <CommandItem
-              key={index}
-              onSelect={() => {
-                onSelect({
-                  address: formattedAddress,
-                  postalCode: postal
-                });
-                setSearchTerm(formattedAddress);
-                setResults([]);
-              }}
-              className="cursor-pointer hover:bg-accent"
-            >
-              <div className="flex flex-col">
-                <span className="font-medium">{formattedAddress}</span>
-                {postal && (
-                  <span className="text-sm text-muted-foreground">
-                    Singapore {postal}
-                  </span>
-                )}
-              </div>
-            </CommandItem>
-          );
-        })}
-      </CommandList>
-    </Command>
+              return (
+                <CommandItem
+                  key={index}
+                  onSelect={() => {
+                    onSelect({
+                      address: formattedAddress,
+                      postalCode: postal
+                    });
+                    setSearchTerm(formattedAddress);
+                    setResults([]);
+                  }}
+                  className="cursor-pointer hover:bg-accent p-2"
+                >
+                  <div className="flex flex-col">
+                    <span className="font-medium">{formattedAddress}</span>
+                    {postal && (
+                      <span className="text-sm text-muted-foreground">
+                        Singapore {postal}
+                      </span>
+                    )}
+                  </div>
+                </CommandItem>
+              );
+            })}
+          </CommandList>
+        </div>
+      </Command>
+    </div>
   );
 }
