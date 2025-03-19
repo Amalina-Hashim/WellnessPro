@@ -29,10 +29,9 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
     const isPostalSearch = /^\d+$/.test(value);
     if (!value || (!isPostalSearch && value.length < 2)) {
       setResults([]);
-      setShowResults(false);
       return;
     }
-
+    setShowResults(true);
     setIsLoading(true);
     try {
       console.log("Making address search request:", value);
@@ -49,7 +48,6 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
 
       if (data && Array.isArray(data.results)) {
         setResults(data.results);
-        setShowResults(true);
       } else {
         console.log("No results found or invalid response format:", data);
         setResults([]);
@@ -83,7 +81,6 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
             onValueChange={(value) => {
               setSearchTerm(value);
               if (value) {
-                setShowResults(true);
                 searchAddress(value);
               } else {
                 setShowResults(false);
