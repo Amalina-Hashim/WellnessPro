@@ -36,7 +36,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
         )}&returnGeom=N&getAddrDetails=Y&pageNum=1`,
         {
           headers: {
-            Authorization: `${process.env.VITE_ONEMAP_TOKEN}`
+            Authorization: `${import.meta.env.VITE_ONEMAP_TOKEN}`
           }
         }
       );
