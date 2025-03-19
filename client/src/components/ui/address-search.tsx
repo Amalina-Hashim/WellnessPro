@@ -31,22 +31,29 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
     setIsLoading(true);
     try {
       const response = await fetch(
-        `https://www.onemap.gov.sg/api/v2/search?searchVal=${encodeURIComponent(
+        `https://developers.onemap.sg/commonapi/search?searchVal=${encodeURIComponent(
           value
         )}&returnGeom=N&getAddrDetails=Y&pageNum=1`,
         {
           headers: {
-            Authorization: `${import.meta.env.VITE_ONEMAP_TOKEN}`
+            "Content-Type": "application/json"
           }
         }
       );
 
+      if (!response.ok) {
+        throw new Error(`OneMap API error: ${response.status}`);
+      }
+
       const data = await response.json();
-      if (data.results) {
+      if (data.results && Array.isArray(data.results)) {
         setResults(data.results);
+      } else {
+        setResults([]);
       }
     } catch (error) {
       console.error("OneMap search error:", error);
+      setResults([]);
     } finally {
       setIsLoading(false);
     }
