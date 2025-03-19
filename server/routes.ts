@@ -229,8 +229,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Find available therapist
       const therapist = await findAvailableTherapist(service.id, startTime, endTime);
       if (!therapist) {
-        return res.status(400).json({ 
-          error: "No therapists available for this time slot" 
+        return res.status(400).json({
+          error: "No therapists available for this time slot"
         });
       }
 
@@ -315,8 +315,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Find available therapist
       const therapist = await findAvailableTherapist(service.id, startTime, endTime);
       if (!therapist) {
-        return res.status(400).json({ 
-          error: "No therapists available for this time slot" 
+        return res.status(400).json({
+          error: "No therapists available for this time slot"
         });
       }
 
@@ -363,17 +363,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
+      console.log("Making OneMap API request for query:", query);
       const response = await fetch(
         `https://developers.onemap.sg/commonapi/search?searchVal=${encodeURIComponent(
           query as string
-        )}&returnGeom=N&getAddrDetails=Y&pageNum=1`
+        )}&returnGeom=N&getAddrDetails=Y&pageNum=1`,
+        {
+          headers: {
+            'Authorization': `Bearer ${process.env.VITE_ONEMAP_TOKEN}`,
+            'Accept': 'application/json'
+          }
+        }
       );
 
       if (!response.ok) {
+        console.error("OneMap API error response:", response.status, response.statusText);
         throw new Error(`OneMap API error: ${response.status}`);
       }
 
       const data = await response.json();
+      console.log("OneMap API response:", data);
       res.json(data);
     } catch (error) {
       console.error("OneMap API error:", error);
