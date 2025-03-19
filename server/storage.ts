@@ -1,5 +1,5 @@
 import { IStorage } from "./types";
-import { User, InsertUser, Service, Therapist, Appointment } from "@shared/schema";
+import { User, InsertUser, Service, Therapist, Appointment, SystemConfig, LocationSurcharge } from "@shared/schema";
 import createMemoryStore from "memorystore";
 import session from "express-session";
 
@@ -10,6 +10,8 @@ export class MemStorage implements IStorage {
   private services: Map<number, Service>;
   private therapists: Map<number, Therapist>;
   private appointments: Map<number, Appointment>;
+  private config: SystemConfig;
+  private surcharges: Map<number, LocationSurcharge>;
   sessionStore: session.Store;
   currentId: number;
 
@@ -18,6 +20,7 @@ export class MemStorage implements IStorage {
     this.services = new Map();
     this.therapists = new Map();
     this.appointments = new Map();
+    this.surcharges = new Map();
     this.currentId = 1;
     this.sessionStore = new MemoryStore({
       checkPeriod: 86400000,
@@ -26,6 +29,18 @@ export class MemStorage implements IStorage {
     // Initialize sample data
     this.initializeServices();
     this.initializeTherapists();
+    this.initializeConfig();
+  }
+
+  private initializeConfig() {
+    this.config = {
+      id: this.currentId++,
+      travelBufferMinutes: 30,
+      platformFeePercent: 10,
+      gstPercent: 8,
+      lastUpdated: new Date(),
+      updatedBy: 1,
+    };
   }
 
   private initializeServices() {
@@ -92,6 +107,30 @@ export class MemStorage implements IStorage {
       const id = this.currentId++;
       this.therapists.set(id, { ...therapist, id });
     });
+  }
+
+  async getSystemConfig(): Promise<SystemConfig> {
+    return this.config;
+  }
+
+  async updateSystemConfig(config: Partial<SystemConfig>): Promise<SystemConfig> {
+    this.config = { ...this.config, ...config, lastUpdated: new Date() };
+    return this.config;
+  }
+
+  async getAllSurcharges(): Promise<LocationSurcharge[]> {
+    return Array.from(this.surcharges.values());
+  }
+
+  async createSurcharge(surcharge: Omit<LocationSurcharge, "id">): Promise<LocationSurcharge> {
+    const id = this.currentId++;
+    const newSurcharge = { ...surcharge, id };
+    this.surcharges.set(id, newSurcharge);
+    return newSurcharge;
+  }
+
+  async deleteSurcharge(id: number): Promise<void> {
+    this.surcharges.delete(id);
   }
 
   async getUser(id: number): Promise<User | undefined> {

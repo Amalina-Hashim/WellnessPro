@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, timestamp, boolean, jsonb } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -36,15 +37,33 @@ export const appointments = pgTable("appointments", {
   serviceId: integer("service_id").notNull(),
   startTime: timestamp("start_time").notNull(),
   endTime: timestamp("end_time").notNull(),
-  status: text("status", { 
-    enum: ["pending", "confirmed", "completed", "cancelled"] 
+  status: text("status", {
+    enum: ["pending", "confirmed", "completed", "cancelled"]
   }).notNull(),
   address: text("address").notNull(),
+  postalCode: text("postal_code"),
   paymentStatus: text("payment_status", {
     enum: ["pending", "paid", "refunded", "failed"]
   }).notNull(),
   paymentIntentId: text("payment_intent_id"),
   notes: text("notes"),
+});
+
+export const systemConfig = pgTable("system_config", {
+  id: serial("id").primaryKey(),
+  travelBufferMinutes: integer("travel_buffer_minutes").notNull().default(30),
+  platformFeePercent: integer("platform_fee_percent").notNull().default(10),
+  gstPercent: integer("gst_percent").notNull().default(8),
+  lastUpdated: timestamp("last_updated").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedBy: integer("updated_by").notNull(),
+});
+
+export const locationSurcharge = pgTable("location_surcharge", {
+  id: serial("id").primaryKey(),
+  postalCodeStart: text("postal_code_start").notNull(),
+  postalCodeEnd: text("postal_code_end").notNull(),
+  surchargeAmount: integer("surcharge_amount").notNull(),
+  description: text("description").notNull(),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -60,8 +79,19 @@ export const insertServiceSchema = createInsertSchema(services);
 export const insertTherapistSchema = createInsertSchema(therapists);
 export const insertAppointmentSchema = createInsertSchema(appointments);
 
+export const insertSystemConfigSchema = createInsertSchema(systemConfig).pick({
+  travelBufferMinutes: true,
+  platformFeePercent: true,
+  gstPercent: true,
+  updatedBy: true,
+});
+
+export const insertLocationSurchargeSchema = createInsertSchema(locationSurcharge);
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Service = typeof services.$inferSelect;
 export type Therapist = typeof therapists.$inferSelect;
 export type Appointment = typeof appointments.$inferSelect;
+export type SystemConfig = typeof systemConfig.$inferSelect;
+export type LocationSurcharge = typeof locationSurcharge.$inferSelect;

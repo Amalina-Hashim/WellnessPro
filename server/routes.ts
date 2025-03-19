@@ -5,6 +5,7 @@ import { setupAuth } from "./auth";
 import Stripe from "stripe";
 import { z } from "zod";
 import { insertAppointmentSchema } from "@shared/schema";
+import { SystemConfig, LocationSurcharge } from "@shared/schema";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error("STRIPE_SECRET_KEY is required");
@@ -76,15 +77,20 @@ async function getAvailableTimeSlots(serviceId: number, date: Date) {
 async function findAvailableTherapist(serviceId: number, startTime: Date, endTime: Date) {
   const therapists = await storage.getAllTherapists();
   const service = await storage.getService(serviceId);
+  const config = await storage.getSystemConfig();
 
   if (!service) {
     throw new Error("Service not found");
   }
 
+  // Convert buffer time to milliseconds
+  const bufferMs = config.travelBufferMinutes * 60 * 1000;
+
   // Filter therapists who:
   // 1. Are qualified for the service (have the specialty)
   // 2. Are available during the requested time slot
   // 3. Haven't exceeded maxBookingsPerSlot for this time period
+  // 4. Have enough travel buffer time between appointments
   const availableTherapists = await Promise.all(
     therapists.map(async (therapist) => {
       // Check if therapist has the required specialty
@@ -99,9 +105,14 @@ async function findAvailableTherapist(serviceId: number, startTime: Date, endTim
       const overlappingBookings = appointments.filter(apt => {
         const aptStart = new Date(apt.startTime);
         const aptEnd = new Date(apt.endTime);
+
+        // Also check buffer time before and after the appointment
+        const aptStartWithBuffer = new Date(aptStart.getTime() - bufferMs);
+        const aptEndWithBuffer = new Date(aptEnd.getTime() + bufferMs);
+
         return (
-          (startTime >= aptStart && startTime < aptEnd) ||
-          (endTime > aptStart && endTime <= aptEnd)
+          (startTime >= aptStartWithBuffer && startTime < aptEndWithBuffer) ||
+          (endTime > aptStartWithBuffer && endTime <= aptEndWithBuffer)
         );
       }).length;
 
@@ -130,6 +141,51 @@ async function findAvailableTherapist(serviceId: number, startTime: Date, endTim
 
 export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
+
+  // Add new routes for configuration
+  app.get("/api/config", async (req, res) => {
+    if (!req.user || req.user.role !== "admin") {
+      return res.status(401).send("Unauthorized");
+    }
+    const config = await storage.getSystemConfig();
+    res.json(config);
+  });
+
+  app.post("/api/config", async (req, res) => {
+    if (!req.user || req.user.role !== "admin") {
+      return res.status(401).send("Unauthorized");
+    }
+    const config = await storage.updateSystemConfig({
+      ...req.body,
+      updatedBy: req.user.id,
+      lastUpdated: new Date(),
+    });
+    res.json(config);
+  });
+
+  app.get("/api/surcharges", async (req, res) => {
+    if (!req.user || req.user.role !== "admin") {
+      return res.status(401).send("Unauthorized");
+    }
+    const surcharges = await storage.getAllSurcharges();
+    res.json(surcharges);
+  });
+
+  app.post("/api/surcharges", async (req, res) => {
+    if (!req.user || req.user.role !== "admin") {
+      return res.status(401).send("Unauthorized");
+    }
+    const surcharge = await storage.createSurcharge(req.body);
+    res.json(surcharge);
+  });
+
+  app.delete("/api/surcharges/:id", async (req, res) => {
+    if (!req.user || req.user.role !== "admin") {
+      return res.status(401).send("Unauthorized");
+    }
+    await storage.deleteSurcharge(Number(req.params.id));
+    res.sendStatus(200);
+  });
 
   app.get("/api/services", async (_req, res) => {
     const services = await storage.getAllServices();

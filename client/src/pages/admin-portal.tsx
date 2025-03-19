@@ -12,6 +12,7 @@ import { Service, Appointment, Therapist } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { AddressSearch } from "@/components/ui/address-search";
 
 export default function AdminPortal() {
   const { user } = useAuth();
@@ -19,7 +20,13 @@ export default function AdminPortal() {
   const [selectedService, setSelectedService] = useState<number>(1);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = useState<string>("10:00");
-  const [address, setAddress] = useState<string>("123 Test Street");
+  const [addressDetails, setAddressDetails] = useState<{
+    address: string;
+    postalCode: string;
+  }>({
+    address: "123 Test Street",
+    postalCode: "123456"
+  });
 
   const { data: appointments, isLoading: appointmentsLoading } = useQuery<Appointment[]>({
     queryKey: ["/api/appointments/all"],
@@ -44,7 +51,8 @@ export default function AdminPortal() {
         serviceId: selectedService,
         date: selectedDate.toISOString(),
         time: selectedTime,
-        address,
+        address: addressDetails.address,
+        postalCode: addressDetails.postalCode
       });
       return await res.json();
     },
@@ -150,10 +158,9 @@ export default function AdminPortal() {
                 </Select>
               </div>
               <div>
-                <Input
-                  placeholder="Address"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
+                <AddressSearch
+                  onSelect={setAddressDetails}
+                  className="w-full"
                 />
               </div>
             </div>
