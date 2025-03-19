@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useState } from "react";
-import { Command, CommandInput, CommandList, CommandItem } from "@/components/ui/command";
+import { Command, CommandInput, CommandList, CommandItem, CommandEmpty } from "@/components/ui/command";
 import { Loader2 } from "lucide-react";
 
 interface AddressSearchProps {
@@ -64,6 +64,14 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
     []
   );
 
+  const formatAddress = (result: SearchResult) => {
+    const components = [];
+    if (result.BLK_NO) components.push(result.BLK_NO);
+    if (result.ROAD_NAME) components.push(result.ROAD_NAME);
+    if (result.BUILDING && result.BUILDING !== "NIL") components.push(result.BUILDING);
+    return components.join(" ");
+  };
+
   return (
     <Command className={className}>
       <CommandInput
@@ -77,14 +85,10 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
         </div>
       )}
       <CommandList>
+        {results.length === 0 && <CommandEmpty>No results found.</CommandEmpty>}
         {results.map((result, index) => {
-          const formattedAddress = [
-            result.BLK_NO,
-            result.ROAD_NAME,
-            result.BUILDING
-          ]
-            .filter(Boolean)
-            .join(" ");
+          const formattedAddress = formatAddress(result);
+          const postal = result.POSTAL !== "NIL" ? result.POSTAL : "";
 
           return (
             <CommandItem
@@ -92,17 +96,20 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
               onSelect={() => {
                 onSelect({
                   address: formattedAddress,
-                  postalCode: result.POSTAL
+                  postalCode: postal
                 });
                 setSearchTerm(formattedAddress);
                 setResults([]);
               }}
+              className="cursor-pointer"
             >
               <div className="flex flex-col">
-                <span>{formattedAddress}</span>
-                <span className="text-sm text-muted-foreground">
-                  Singapore {result.POSTAL}
-                </span>
+                <span className="font-medium">{formattedAddress}</span>
+                {postal && (
+                  <span className="text-sm text-muted-foreground">
+                    Singapore {postal}
+                  </span>
+                )}
               </div>
             </CommandItem>
           );
