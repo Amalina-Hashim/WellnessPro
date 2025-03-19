@@ -1,4 +1,3 @@
-
 import * as React from "react";
 import { useCallback, useState } from "react";
 import { Command, CommandInput, CommandList, CommandItem, CommandEmpty } from "@/components/ui/command";
@@ -23,7 +22,6 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [showResults, setShowResults] = useState(false);
 
   const formatAddress = (result: SearchResult) => {
     const components = [];
@@ -36,13 +34,10 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
   const searchAddress = useCallback(async (value: string) => {
     if (!value) {
       setResults([]);
-      setShowResults(false);
       return;
     }
 
-    setShowResults(true);
     setIsLoading(true);
-
     try {
       const response = await fetch(
         `/api/address-search?query=${encodeURIComponent(value)}`
@@ -71,16 +66,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
             value={searchTerm}
             onValueChange={(value) => {
               setSearchTerm(value);
-              if (value.length > 0) {
-                setShowResults(true);
-                searchAddress(value);
-              }
-            }}
-            onFocus={() => {
-              if (searchTerm.length > 0) {
-                setShowResults(true);
-                searchAddress(searchTerm);
-              }
+              searchAddress(value);
             }}
             className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
           />
@@ -91,13 +77,12 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
           </div>
         )}
         <CommandList className="max-h-[200px] overflow-y-auto">
-          {results.length === 0 && showResults && (
+          {results.length === 0 && searchTerm && (
             <CommandEmpty>No results found.</CommandEmpty>
           )}
           {results.map((result, index) => {
             const formattedAddress = formatAddress(result);
             const postal = result.POSTAL !== "NIL" ? result.POSTAL : "";
-
             return (
               <CommandItem
                 key={index}
@@ -107,7 +92,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
                     postalCode: postal
                   });
                   setSearchTerm(formattedAddress);
-                  setShowResults(false);
+                  setResults([]);
                 }}
                 className="px-4 py-2 cursor-pointer hover:bg-accent"
               >
@@ -120,8 +105,8 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
                   )}
                 </div>
               </CommandItem>
-            )}
-          )}
+            );
+          })}
         </CommandList>
       </Command>
     </div>
