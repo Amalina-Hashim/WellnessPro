@@ -1,0 +1,132 @@
+Making address search request: 10
+address-search.tsx:32 Making address search request: 101
+address-search.tsx:33 
+        
+        
+       GET https://e1dafe32-ef89-4398-abd6-742d7e5eef49-00-2o7ldn0h7bfh9.janeway.replit.dev/api/address-search?query=10 500 (Internal Server Error)
+searchAddress @ address-search.tsx:33
+(anonymous) @ address-search.tsx:61
+onChange @ cmdk.js?v=70c89cab:281
+callCallback2 @ chunk-RPCDYKBN.js?v=70c89cab:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=70c89cab:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=70c89cab:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=70c89cab:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=70c89cab:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=70c89cab:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=70c89cab:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=70c89cab:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=70c89cab:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=70c89cab:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=70c89cab:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=70c89cab:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=70c89cab:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=70c89cab:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=70c89cab:5449Understand this errorAI
+address-search.tsx:51 Address search error: Error: Search failed: 500
+    at searchAddress (address-search.tsx:38:15)
+searchAddress @ address-search.tsx:51
+await in searchAddress
+(anonymous) @ address-search.tsx:61
+onChange @ cmdk.js?v=70c89cab:281
+callCallback2 @ chunk-RPCDYKBN.js?v=70c89cab:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=70c89cab:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=70c89cab:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=70c89cab:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=70c89cab:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=70c89cab:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=70c89cab:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=70c89cab:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=70c89cab:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=70c89cab:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=70c89cab:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=70c89cab:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=70c89cab:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=70c89cab:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=70c89cab:5449Understand this errorAI
+address-search.tsx:32 Making address search request: 101D
+address-search.tsx:33 
+        
+        
+       GET https://e1dafe32-ef89-4398-abd6-742d7e5eef49-00-2o7ldn0h7bfh9.janeway.replit.dev/api/address-search?query=101 500 (Internal Server Error)
+searchAddress @ address-search.tsx:33
+(anonymous) @ address-search.tsx:61
+onChange @ cmdk.js?v=70c89cab:281
+callCallback2 @ chunk-RPCDYKBN.js?v=70c89cab:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=70c89cab:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=70c89cab:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=70c89cab:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=70c89cab:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=70c89cab:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=70c89cab:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=70c89cab:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=70c89cab:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=70c89cab:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=70c89cab:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=70c89cab:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=70c89cab:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=70c89cab:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=70c89cab:5449Understand this errorAI
+address-search.tsx:51 Address search error: Error: Search failed: 500
+    at searchAddress (address-search.tsx:38:15)
+searchAddress @ address-search.tsx:51
+await in searchAddress
+(anonymous) @ address-search.tsx:61
+onChange @ cmdk.js?v=70c89cab:281
+callCallback2 @ chunk-RPCDYKBN.js?v=70c89cab:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=70c89cab:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=70c89cab:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=70c89cab:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=70c89cab:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=70c89cab:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=70c89cab:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=70c89cab:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=70c89cab:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=70c89cab:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=70c89cab:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=70c89cab:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=70c89cab:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=70c89cab:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=70c89cab:5449Understand this errorAI
+address-search.tsx:33 
+        
+        
+       GET https://e1dafe32-ef89-4398-abd6-742d7e5eef49-00-2o7ldn0h7bfh9.janeway.replit.dev/api/address-search?query=101D 500 (Internal Server Error)
+searchAddress @ address-search.tsx:33
+(anonymous) @ address-search.tsx:61
+onChange @ cmdk.js?v=70c89cab:281
+callCallback2 @ chunk-RPCDYKBN.js?v=70c89cab:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=70c89cab:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=70c89cab:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=70c89cab:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=70c89cab:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=70c89cab:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=70c89cab:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=70c89cab:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=70c89cab:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=70c89cab:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=70c89cab:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=70c89cab:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=70c89cab:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=70c89cab:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=70c89cab:5449Understand this errorAI
+address-search.tsx:51 Address search error: Error: Search failed: 500
+    at searchAddress (address-search.tsx:38:15)
+searchAddress @ address-search.tsx:51
+await in searchAddress
+(anonymous) @ address-search.tsx:61
+onChange @ cmdk.js?v=70c89cab:281
+callCallback2 @ chunk-RPCDYKBN.js?v=70c89cab:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=70c89cab:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=70c89cab:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=70c89cab:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=70c89cab:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=70c89cab:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=70c89cab:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=70c89cab:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=70c89cab:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=70c89cab:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=70c89cab:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=70c89cab:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=70c89cab:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=70c89cab:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=70c89cab:5449Understand this errorAI
