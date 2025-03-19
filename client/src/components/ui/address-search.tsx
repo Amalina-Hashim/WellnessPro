@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Command, CommandInput, CommandList, CommandItem, CommandEmpty } from "@/components/ui/command";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,11 +24,12 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
-  async function searchAddress(value: string) {
+  const searchAddress = useCallback(async (value: string) => {
     // For postal codes, allow shorter search length
     const isPostalSearch = /^\d+$/.test(value);
     if (!value || (!isPostalSearch && value.length < 2)) {
       setResults([]);
+      setShowResults(false);
       return;
     }
 
@@ -59,15 +60,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
     } finally {
       setIsLoading(false);
     }
-  }
-
-  const handleSearch = React.useCallback(
-    (value: string) => {
-      setSearchTerm(value);
-      searchAddress(value);
-    },
-    []
-  );
+  }, []);
 
   const formatAddress = (result: SearchResult) => {
     const components = [];
@@ -87,7 +80,10 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
           <CommandInput
             placeholder="Search address or postal code..."
             value={searchTerm}
-            onValueChange={handleSearch}
+            onValueChange={(value) => {
+              setSearchTerm(value);
+              searchAddress(value);
+            }}
             onFocus={() => setShowResults(true)}
             className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
           />
@@ -97,9 +93,9 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
             <Loader2 className="h-4 w-4 animate-spin" />
           </div>
         )}
-        {showResults && (
+        {(showResults && (results.length > 0 || !isLoading)) && (
           <CommandList className="max-h-[200px] overflow-y-auto">
-            {results.length === 0 && !isLoading && (
+            {results.length === 0 && (
               <CommandEmpty>No results found.</CommandEmpty>
             )}
             {results.map((result, index) => {
