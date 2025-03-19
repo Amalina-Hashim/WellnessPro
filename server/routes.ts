@@ -365,9 +365,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Making OneMap API request for query:", query);
       const response = await fetch(
-        `https://www.onemap.gov.sg/api/v2/search?q=${encodeURIComponent(
+        `https://www.onemap.gov.sg/api/v2/search?searchVal=${encodeURIComponent(
           query as string
-        )}&returnGeom=false&pageNum=1&apiKey=${process.env.VITE_ONEMAP_TOKEN}`
+        )}&returnGeom=false&getAddrDetails=Y&pageNum=1&token=${process.env.VITE_ONEMAP_TOKEN}`
       );
 
       if (!response.ok) {
