@@ -84,7 +84,7 @@ export default function AdminPortal() {
   }
 
   // Sort appointments by date, most recent first
-  const sortedAppointments = [...(appointments || [])].sort((a, b) => 
+  const sortedAppointments = [...(appointments || [])].sort((a, b) =>
     new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
   );
 
@@ -232,11 +232,22 @@ export default function AdminPortal() {
                     <TableCell>
                       <div>
                         <div className="font-medium">
-                          {new Date(appointment.startTime).toLocaleDateString()}
+                          {new Date(appointment.startTime).toLocaleDateString('en-US', {
+                            weekday: 'short',
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                          })}
                         </div>
                         <div className="text-sm text-muted-foreground">
-                          {new Date(appointment.startTime).toLocaleTimeString()} - {" "}
-                          {new Date(appointment.endTime).toLocaleTimeString()}
+                          {new Date(appointment.startTime).toLocaleTimeString('en-US', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })} - {" "}
+                          {new Date(appointment.endTime).toLocaleTimeString('en-US', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
                         </div>
                       </div>
                     </TableCell>
