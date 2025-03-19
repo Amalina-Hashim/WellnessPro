@@ -2,6 +2,7 @@ import * as React from "react";
 import { useState } from "react";
 import { Command, CommandInput, CommandList, CommandItem, CommandEmpty } from "@/components/ui/command";
 import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface AddressSearchProps {
   onSelect: (address: { address: string; postalCode: string }) => void;
@@ -76,58 +77,58 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
 
   return (
     <div className="relative w-full">
-      <Command className={`relative ${className}`}>
+      <Command className={cn(
+        "relative rounded-lg border shadow-md",
+        className
+      )}>
         <div className="flex items-center border-b px-3">
           <CommandInput
             placeholder="Search address..."
             value={searchTerm}
             onValueChange={handleSearch}
             onFocus={() => setShowResults(true)}
-            className="flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
-        {showResults && (
-          <div className="relative">
-            {isLoading && (
-              <div className="absolute inset-x-0 top-0 flex items-center justify-center p-4 bg-background/80">
-                <Loader2 className="h-4 w-4 animate-spin" />
-              </div>
-            )}
-            <CommandList className="absolute w-full max-h-[200px] overflow-y-auto rounded-md border bg-popover shadow-md mt-1">
-              {results.length === 0 && !isLoading && (
-                <CommandEmpty className="p-4">No results found.</CommandEmpty>
-              )}
-              {results.map((result, index) => {
-                const formattedAddress = formatAddress(result);
-                const postal = result.POSTAL !== "NIL" ? result.POSTAL : "";
-
-                return (
-                  <CommandItem
-                    key={index}
-                    onSelect={() => {
-                      onSelect({
-                        address: formattedAddress,
-                        postalCode: postal
-                      });
-                      setSearchTerm(formattedAddress);
-                      setResults([]);
-                      setShowResults(false);
-                    }}
-                    className="cursor-pointer hover:bg-accent p-2"
-                  >
-                    <div className="flex flex-col">
-                      <span className="font-medium">{formattedAddress}</span>
-                      {postal && (
-                        <span className="text-sm text-muted-foreground">
-                          Singapore {postal}
-                        </span>
-                      )}
-                    </div>
-                  </CommandItem>
-                );
-              })}
-            </CommandList>
+        {isLoading && (
+          <div className="absolute inset-x-0 top-0 flex items-center justify-center p-4 bg-background/80">
+            <Loader2 className="h-4 w-4 animate-spin" />
           </div>
+        )}
+        {showResults && (
+          <CommandList className="max-h-[200px] overflow-y-auto">
+            {results.length === 0 && !isLoading && (
+              <CommandEmpty>No results found.</CommandEmpty>
+            )}
+            {results.map((result, index) => {
+              const formattedAddress = formatAddress(result);
+              const postal = result.POSTAL !== "NIL" ? result.POSTAL : "";
+
+              return (
+                <CommandItem
+                  key={index}
+                  onSelect={() => {
+                    onSelect({
+                      address: formattedAddress,
+                      postalCode: postal
+                    });
+                    setSearchTerm(formattedAddress);
+                    setShowResults(false);
+                  }}
+                  className="px-4 py-2 cursor-pointer"
+                >
+                  <div className="flex flex-col">
+                    <span className="font-medium">{formattedAddress}</span>
+                    {postal && (
+                      <span className="text-sm text-muted-foreground">
+                        Singapore {postal}
+                      </span>
+                    )}
+                  </div>
+                </CommandItem>
+              );
+            })}
+          </CommandList>
         )}
       </Command>
     </div>
