@@ -1,3 +1,4 @@
+
 import * as React from "react";
 import { useCallback, useState } from "react";
 import { Command, CommandInput, CommandList, CommandItem, CommandEmpty } from "@/components/ui/command";
@@ -24,17 +25,25 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
+  const formatAddress = (result: SearchResult) => {
+    const components = [];
+    if (result.BLK_NO) components.push(result.BLK_NO);
+    if (result.ROAD_NAME) components.push(result.ROAD_NAME);
+    if (result.BUILDING && result.BUILDING !== "NIL") components.push(result.BUILDING);
+    return components.join(" ");
+  };
+
   const searchAddress = useCallback(async (value: string) => {
-    setShowResults(true);
-    // For postal codes, allow shorter search length
-    const isPostalSearch = /^\d+$/.test(value);
-    if (!value || (!isPostalSearch && value.length < 2)) {
+    if (!value) {
       setResults([]);
+      setShowResults(false);
       return;
     }
+
+    setShowResults(true);
     setIsLoading(true);
+
     try {
-      console.log("Making address search request:", value);
       const response = await fetch(
         `/api/address-search?query=${encodeURIComponent(value)}`
       );
@@ -44,14 +53,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
       }
 
       const data = await response.json();
-      console.log("Address search response:", data);
-
-      if (data && Array.isArray(data.results)) {
-        setResults(data.results);
-      } else {
-        console.log("No results found or invalid response format:", data);
-        setResults([]);
-      }
+      setResults(data.results || []);
     } catch (error) {
       console.error("Address search error:", error);
       setResults([]);
@@ -60,20 +62,9 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
     }
   }, []);
 
-  const formatAddress = (result: SearchResult) => {
-    const components = [];
-    if (result.BLK_NO) components.push(result.BLK_NO);
-    if (result.ROAD_NAME) components.push(result.ROAD_NAME);
-    if (result.BUILDING && result.BUILDING !== "NIL") components.push(result.BUILDING);
-    return components.join(" ");
-  };
-
   return (
     <div className="relative w-full">
-      <Command className={cn(
-        "relative rounded-lg border shadow-md",
-        className
-      )}>
+      <Command className={cn("relative rounded-lg border shadow-md", className)}>
         <div className="flex items-center border-b px-3">
           <CommandInput
             placeholder="Search address or postal code..."
@@ -91,41 +82,39 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
             <Loader2 className="h-4 w-4 animate-spin" />
           </div>
         )}
-        {showResults && (
-          <CommandList className="max-h-[200px] overflow-y-auto">
-            {results.length === 0 && (
-              <CommandEmpty>No results found.</CommandEmpty>
-            )}
-            {results.map((result, index) => {
-              const formattedAddress = formatAddress(result);
-              const postal = result.POSTAL !== "NIL" ? result.POSTAL : "";
+        <CommandList className="max-h-[200px] overflow-y-auto">
+          {results.length === 0 && showResults && (
+            <CommandEmpty>No results found.</CommandEmpty>
+          )}
+          {results.map((result, index) => {
+            const formattedAddress = formatAddress(result);
+            const postal = result.POSTAL !== "NIL" ? result.POSTAL : "";
 
-              return (
-                <CommandItem
-                  key={index}
-                  onSelect={() => {
-                    onSelect({
-                      address: formattedAddress,
-                      postalCode: postal
-                    });
-                    setSearchTerm(formattedAddress);
-                    setShowResults(false);
-                  }}
-                  className="px-4 py-2 cursor-pointer"
-                >
-                  <div className="flex flex-col">
-                    <span className="font-medium">{formattedAddress}</span>
-                    {postal && (
-                      <span className="text-sm text-muted-foreground">
-                        Singapore {postal}
-                      </span>
-                    )}
-                  </div>
-                </CommandItem>
-              );
-            })}
-          </CommandList>
-        )}
+            return (
+              <CommandItem
+                key={index}
+                onSelect={() => {
+                  onSelect({
+                    address: formattedAddress,
+                    postalCode: postal
+                  });
+                  setSearchTerm(formattedAddress);
+                  setShowResults(false);
+                }}
+                className="px-4 py-2 cursor-pointer hover:bg-accent"
+              >
+                <div className="flex flex-col">
+                  <span className="font-medium">{formattedAddress}</span>
+                  {postal && (
+                    <span className="text-sm text-muted-foreground">
+                      Singapore {postal}
+                    </span>
+                  )}
+                </div>
+              </CommandItem>
+            )}
+          )}
+        </CommandList>
       </Command>
     </div>
   );
