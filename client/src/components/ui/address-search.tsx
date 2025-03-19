@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface AddressSearchProps {
-  onSelect: (address: { address: string; postalCode: string }) => void;
+  onSelect: (address: { address: string; postalCode: string; unitNumber: string }) => void;
   className?: string;
 }
 
@@ -22,6 +22,8 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedAddress, setSelectedAddress] = useState<SearchResult | null>(null);
+  const [unitNumber, setUnitNumber] = useState("");
 
   const formatAddress = (result: SearchResult) => {
     const components = [];
@@ -89,12 +91,14 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
               <CommandItem
                 key={index}
                 onSelect={() => {
-                  onSelect({
-                    address: formattedAddress,
-                    postalCode: postal
-                  });
+                  setSelectedAddress(result);
                   setSearchTerm(formattedAddress);
                   setResults([]);
+                  onSelect({
+                    address: formattedAddress,
+                    postalCode: postal,
+                    unitNumber
+                  });
                 }}
                 className="px-4 py-2 cursor-pointer hover:bg-accent"
               >
@@ -111,6 +115,33 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
           })}
         </CommandList>
       </Command>
+    {selectedAddress && (
+        <div className="mt-2 space-y-2">
+          <div className="flex gap-2">
+            <Input
+              placeholder="Unit number (e.g. #02-123)"
+              value={unitNumber}
+              onChange={(e) => {
+                setUnitNumber(e.target.value);
+                onSelect({
+                  address: formatAddress(selectedAddress),
+                  postalCode: selectedAddress.POSTAL !== "NIL" ? selectedAddress.POSTAL : "",
+                  unitNumber: e.target.value
+                });
+              }}
+              className="w-1/3"
+            />
+            <Input
+              value={selectedAddress.POSTAL !== "NIL" ? selectedAddress.POSTAL : ""}
+              readOnly
+              className="w-1/3 bg-muted"
+            />
+          </div>
+          <div className="text-sm text-muted-foreground">
+            {formatAddress(selectedAddress)}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
