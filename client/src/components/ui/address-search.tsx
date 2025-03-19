@@ -25,13 +25,13 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
   const [showResults, setShowResults] = useState(false);
 
   const searchAddress = useCallback(async (value: string) => {
+    setShowResults(true);
     // For postal codes, allow shorter search length
     const isPostalSearch = /^\d+$/.test(value);
     if (!value || (!isPostalSearch && value.length < 2)) {
       setResults([]);
       return;
     }
-    setShowResults(true);
     setIsLoading(true);
     try {
       console.log("Making address search request:", value);
@@ -80,12 +80,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
             value={searchTerm}
             onValueChange={(value) => {
               setSearchTerm(value);
-              if (value) {
-                searchAddress(value);
-              } else {
-                setShowResults(false);
-                setResults([]);
-              }
+              searchAddress(value);
             }}
             onFocus={() => setShowResults(true)}
             className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
