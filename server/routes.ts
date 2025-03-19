@@ -366,10 +366,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Making OneMap API request for query:", query);
       const apiUrl = `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(
         query as string
-      )}&returnGeom=false&getAddrDetails=Y&pageNum=1&token=${process.env.VITE_ONEMAP_TOKEN}`;
+      )}&returnGeom=false&getAddrDetails=Y&pageNum=1`;
 
       console.log("API URL:", apiUrl);
-      const response = await fetch(apiUrl);
+      const response = await fetch(apiUrl, {
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': process.env.VITE_ONEMAP_TOKEN || ''
+        }
+      });
 
       if (!response.ok) {
         console.error("OneMap API error response:", response.status, response.statusText);
