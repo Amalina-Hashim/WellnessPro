@@ -25,7 +25,9 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
   const [showResults, setShowResults] = useState(false);
 
   async function searchAddress(value: string) {
-    if (!value || value.length < 2) {
+    // For postal codes, allow shorter search length
+    const isPostalSearch = /^\d+$/.test(value);
+    if (!value || (!isPostalSearch && value.length < 2)) {
       setResults([]);
       return;
     }
@@ -83,7 +85,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
       )}>
         <div className="flex items-center border-b px-3">
           <CommandInput
-            placeholder="Search address..."
+            placeholder="Search address or postal code..."
             value={searchTerm}
             onValueChange={handleSearch}
             onFocus={() => setShowResults(true)}
