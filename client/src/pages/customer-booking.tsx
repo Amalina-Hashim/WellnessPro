@@ -44,17 +44,13 @@ export default function CustomerBooking() {
       const stripe = await stripePromise;
       if (!stripe) throw new Error("Stripe failed to load");
 
-      const { error } = await stripe.confirmPayment({
-        elements: {
-          payment_method: {
-            card: {
-              token: data.clientSecret,
-            },
+      const { error } = await stripe.confirmCardPayment(data.clientSecret, {
+        payment_method: {
+          card: {
+            // Card details will be collected by Stripe's payment sheet
           },
         },
-        confirmParams: {
-          return_url: window.location.href,
-        },
+        return_url: window.location.href,
       });
 
       if (error) {

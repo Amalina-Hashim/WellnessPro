@@ -197,6 +197,10 @@ export class MemStorage implements IStorage {
       (apt) => apt.customerId === customerId
     );
   }
+
+  async getAllAppointments(): Promise<Appointment[]> {
+    return Array.from(this.appointments.values());
+  }
 }
 
 export const storage = new MemStorage();
