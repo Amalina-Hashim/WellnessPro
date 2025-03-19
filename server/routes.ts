@@ -355,7 +355,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(appointments);
   });
 
-  // Add OneMap proxy endpoint to existing routes
+  // Update the OneMap API endpoint handler with proper token handling
   app.get("/api/address-search", async (req, res) => {
     const { query } = req.query;
     if (!query) {
