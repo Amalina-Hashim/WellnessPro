@@ -84,15 +84,15 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
             value={searchTerm}
             onValueChange={(value) => {
               setSearchTerm(value);
-              if (value) {
-                setShowResults(true);
-                searchAddress(value);
-              } else {
-                setShowResults(false);
-                setResults([]);
+              searchAddress(value);
+              setShowResults(true);
+            }}
+            onFocus={() => {
+              setShowResults(true);
+              if (searchTerm) {
+                searchAddress(searchTerm);
               }
             }}
-            onFocus={() => setShowResults(true)}
             className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
