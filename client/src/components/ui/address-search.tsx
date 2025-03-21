@@ -74,7 +74,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
 
   return (
     <div className="relative w-full">
-      <Command className={cn(
+      <Command shouldFilter={false} className={cn(
         "relative rounded-lg border shadow-md",
         className
       )}>
@@ -85,13 +85,6 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
             onValueChange={(value) => {
               setSearchTerm(value);
               searchAddress(value);
-              setShowResults(true);
-            }}
-            onFocus={() => {
-              setShowResults(true);
-              if (searchTerm) {
-                searchAddress(searchTerm);
-              }
             }}
             className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
           />
@@ -101,7 +94,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
             <Loader2 className="h-4 w-4 animate-spin" />
           </div>
         )}
-        {showResults && (
+        {results.length > 0 && (
           <CommandList className="max-h-[200px] overflow-y-auto">
             {results.length === 0 && (
               <CommandEmpty>No results found.</CommandEmpty>
