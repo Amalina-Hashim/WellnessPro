@@ -159,9 +159,6 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
               className="w-1/3 bg-muted"
             />
           </div>
-          <div className="text-sm text-muted-foreground">
-            {formatAddress(selectedAddress)}
-          </div>
         </div>
       )}
     </div>
