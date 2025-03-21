@@ -109,7 +109,7 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
                   onSelect={() => {
                     setSelectedAddress(result);
                     setSearchTerm(formattedAddress);
-                    setShowResults(false);
+                    setResults([]);
                     onSelect({
                       address: formattedAddress,
                       postalCode: postal,
