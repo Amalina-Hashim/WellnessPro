@@ -65,6 +65,9 @@ app.use((req, res, next) => {
     host: "0.0.0.0",
     reusePort: true,
   }, () => {
-    log(`serving on port ${port}`);
+    log(`Server ready and listening on port ${port}`);
+  }).on('error', (err) => {
+    log(`Failed to start server: ${err.message}`);
+    process.exit(1);
   });
 })();
