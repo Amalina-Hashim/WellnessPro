@@ -136,6 +136,11 @@ export function AddressSearch({ onSelect, className }: AddressSearchProps) {
         <div className="mt-2 space-y-2">
           <div className="flex gap-2">
             <Input
+              value={formatAddress(selectedAddress)}
+              readOnly
+              className="flex-1"
+            />
+            <Input
               placeholder="Unit number (e.g. #02-123)"
               value={unitNumber}
               onChange={(e) => {
